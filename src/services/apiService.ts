@@ -1,0 +1,224 @@
+import axios from 'axios'
+
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1',
+  timeout: 10000,
+  headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+})
+
+// ── Types ──────────────────────────────────────────────────────────────────
+
+export interface Country {
+  id: number
+  code: string
+  name: string
+  currency_code: string
+  currency_symbol: string
+  authority_name: string
+  scraper_class: string
+  is_active: boolean
+  config_json: CountryConfig
+  created_at: string
+  updated_at: string
+}
+
+export interface CountryConfig {
+  petroleum_levy: number
+  gst_percent: number
+  omc_margin: number
+  dealer_margin: number
+  gasoline_yield: number
+  diesel_yield: number
+  jet_fuel_yield: number
+  refining_margin: number
+  import_shipping: number
+  port_storage: number
+  distribution: number
+}
+
+export interface DashboardResponse {
+  country: {
+    code: string
+    name: string
+    currency_code: string
+    currency_symbol: string
+    authority_name: string
+  }
+  live_data: {
+    wti_price: number
+    brent_price: number
+    exchange_rate: number
+    updated_at: string
+  }
+  prices: {
+    [product: string]: {
+      theoretical_price: number
+      official_price: number
+      transparency_gap: number
+      gap_type: 'overcharge' | 'undercharge' | 'aligned'
+      consumer_impact: string
+      official_updated: string | null
+      is_stale: boolean
+    }
+  }
+}
+
+export interface BreakdownLayer {
+  crude_cost: number;       crude_cost_pct: number
+  refining_margin: number;  refining_margin_pct: number
+  import_shipping: number;  import_shipping_pct: number
+  port_storage: number;     port_storage_pct: number
+  distribution: number;     distribution_pct: number
+  petroleum_levy: number;   petroleum_levy_pct: number
+  gst: number;              gst_pct: number
+  omc_margin: number;       omc_margin_pct: number
+  dealer_margin: number;    dealer_margin_pct: number
+  total: number
+}
+
+export interface BreakdownResponse {
+  country_code: string
+  currency_symbol: string
+  product: string
+  wti_price: number
+  exchange_rate: number
+  breakdown: BreakdownLayer
+  split: {
+    market_cost:      { amount: number; percent: number }
+    government_taxes: { amount: number; percent: number }
+    margins:          { amount: number; percent: number }
+  }
+  official_price: number | null
+  gap: { gap: number; type: string; theoretical: number; official: number; consumer_impact: string } | null
+}
+
+export interface SimulatorResponse {
+  country_code: string
+  currency_symbol: string
+  current_wti: number
+  current_exchange_rate: number
+  config: CountryConfig
+  current_prices: {
+    [product: string]: { theoretical: number; official: number | null }
+  }
+  barrel_range: { min: number; max: number }
+}
+
+export interface HistoryPoint {
+  date: string
+  barrel_price_usd: number
+  exchange_rate: number
+  theoretical_price: number
+  official_price: number
+  transparency_gap: number
+  gap_type: string
+  is_asymmetric: boolean
+}
+
+export interface CompareCountry {
+  country_code: string
+  country_name: string
+  authority_name: string
+  currency_code: string
+  currency_symbol: string
+  pump_price_local: number
+  pump_price_usd: number | null
+  theoretical_price: number
+  tax_burden_pct: number
+  levy_per_liter: number
+  gst_pct: number
+  is_official: boolean
+}
+
+export interface SimulatorCalculateResponse {
+  country_code: string
+  currency_symbol: string
+  barrel_price: number
+  exchange_rate: number
+  results: {
+    petrol:   { breakdown: BreakdownLayer; total: number }
+    diesel:   { breakdown: BreakdownLayer; total: number }
+    jet_fuel: { breakdown: BreakdownLayer; total: number }
+  }
+}
+
+// ── API calls ──────────────────────────────────────────────────────────────
+
+export const apiService = {
+  // Countries
+  async getCountries(): Promise<Country[]> {
+    const { data } = await api.get('/countries')
+    return data.countries
+  },
+
+  // Dashboard (FR-01 to FR-07)
+  async getDashboard(countryCode: string): Promise<DashboardResponse> {
+    const { data } = await api.get(`/dashboard/${countryCode}`)
+    return data
+  },
+
+  // Breakdown (FR-08 to FR-13)
+  async getBreakdown(countryCode: string, product: string): Promise<BreakdownResponse> {
+    const { data } = await api.get(`/breakdown/${countryCode}/${product}`)
+    return data
+  },
+
+  // Simulator constants (FR-14 to FR-18)
+  async getSimulator(countryCode: string): Promise<SimulatorResponse> {
+    const { data } = await api.get(`/simulator/${countryCode}`)
+    return data
+  },
+
+  // History (FR-19 to FR-23)
+  async getHistory(countryCode: string, product: string, range: string): Promise<{ data: HistoryPoint[]; currency_symbol: string }> {
+    const { data } = await api.get(`/history/${countryCode}/${product}`, { params: { range } })
+    return data
+  },
+
+  // Compare (FR-24 to FR-27)
+  async getCompare(countries: string[], product = 'petrol'): Promise<{ countries: CompareCountry[]; wti_price: number }> {
+    const { data } = await api.get('/compare', { params: { countries: countries.join(','), product } })
+    return data
+  },
+
+  // Products for a country
+  async getProducts(countryCode: string): Promise<string[]> {
+    const { data } = await api.get(`/products/${countryCode}`)
+    return data.products
+  },
+
+  // Alerts (FR-28 to FR-31)
+  async createAlert(payload: {
+    fcm_token: string
+    barrel_threshold: number
+    product: string
+    country_code: string
+    alert_type?: string
+  }) {
+    const { data } = await api.post('/alerts', payload)
+    return data.alert
+  },
+
+  async deleteAlert(id: number) {
+    await api.delete(`/alerts/${id}`)
+  },
+
+  // Health
+  async getHealth() {
+    const { data } = await api.get('/health')
+    return data
+  },
+
+  // Simulator on-demand calculation (FR-14 to FR-18)
+  async calculateSimulator(
+    countryCode: string,
+    barrelPrice: number,
+    exchangeRate: number
+  ): Promise<SimulatorCalculateResponse> {
+    const { data } = await api.post(`/simulator/${countryCode}/calculate`, {
+      barrel_price: barrelPrice,
+      exchange_rate: exchangeRate,
+    })
+    return data
+  },
+}

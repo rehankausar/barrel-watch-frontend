@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+.env.mobile.dev
+.env.production
+.env.staging
+
+# Logs
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Redis dump
+dump.rdb
+
+# IDE
+.vscode/
+.idea/
+
+# Capacitor / Mobile
+android/app/build/
+ios/App/Pods/
+ios/App/build/
+
+# Supabase local
+supabase/.branches/
+supabase/.temp/
