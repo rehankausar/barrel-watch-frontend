@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "646550741981",
+    "project_id": "barrel-watch-d6812",
+    "storage_bucket": "barrel-watch-d6812.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:646550741981:android:3a79d61ec4513e00be0c34",
+        "android_client_info": {
+          "package_name": "com.barrelwatch.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDyFGuHgk6YKNGPmaOVfqtJEfSFY3AarbA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
