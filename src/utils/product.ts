@@ -1,3 +1,4 @@
+import { Fuel, Droplet, Plane, Flame, Container, LucideIcon } from 'lucide-react'
 import { Product } from '../types'
 
 export const PRODUCT_LABELS: Record<Product, string> = {
@@ -8,4 +9,13 @@ export const PRODUCT_LABELS: Record<Product, string> = {
   lpg:      'LPG',
 }
 
+export const PRODUCT_ICONS: Record<Product, LucideIcon> = {
+  petrol:   Fuel,
+  diesel:   Droplet,
+  jet_fuel: Plane,
+  kerosene: Flame,
+  lpg:      Container,
+}
+
 export const productLabel = (p: Product): string => PRODUCT_LABELS[p] ?? p
+export const productIcon = (p: Product): LucideIcon => PRODUCT_ICONS[p] ?? Fuel

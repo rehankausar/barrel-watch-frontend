@@ -1,19 +1,19 @@
 import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../hooks/useAppStore'
 import { useCountries, useCompare } from '../hooks/useQueries'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
+import { ScreenHeader } from '../components/ui/ScreenHeader'
+import { LoadingState } from '../components/ui/LoadingState'
 
 export const CompareScreen = () => {
-  const { t } = useTranslation()
-  const { language } = useAppStore()
+  const { language, currentCountry } = useAppStore()
   const { data: countries } = useCountries()
   const [selectedCodes, setSelectedCodes] = useState<string[]>(['PK'])
   const { data, isLoading } = useCompare(selectedCodes, 'petrol')
   const isRTL = language === 'ur'
 
   if (!countries) {
-    return <div className="flex items-center justify-center min-h-screen"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600" /></div>
+    return <LoadingState />
   }
 
   const toggle = (code: string) => {
@@ -30,19 +30,16 @@ export const CompareScreen = () => {
 
   return (
     <div className={`pb-24 ${isRTL ? 'rtl' : 'ltr'}`} dir={isRTL ? 'rtl' : 'ltr'}>
-      <div className="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-6">
-        <h1 className="text-3xl font-bold">Country Compare</h1>
-        <p className="text-slate-400 text-sm mt-1">Petrol prices across countries</p>
-      </div>
+      <ScreenHeader title="Country Compare" subtitle="Petrol prices across countries" />
 
       <div className="p-4 space-y-4">
         {/* FR-24: Country multi-selector up to 4 */}
-        <div className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-200 dark:border-slate-700">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-soft">
           <p className="text-slate-500 dark:text-slate-400 text-xs font-medium mb-3">Select up to 4 countries</p>
           <div className="flex flex-wrap gap-2">
             {countries.map((c) => (
               <button key={c.code} onClick={() => toggle(c.code)}
-                className={`px-3 py-2 rounded-lg text-sm font-medium min-h-[44px] transition-all ${
+                className={`px-3 py-2 rounded-xl text-sm font-medium min-h-[44px] transition-all ${
                   selectedCodes.includes(c.code)
                     ? 'bg-red-600 text-white'
                     : selectedCodes.length >= 4
@@ -59,7 +56,7 @@ export const CompareScreen = () => {
 
         {/* FR-26: Horizontal bar chart — ranked by USD/liter */}
         {chartData.length > 0 && (
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-200 dark:border-slate-700">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-soft">
             <h3 className="font-bold text-slate-900 dark:text-white mb-4 text-sm">Pump Price in USD/liter (ranked)</h3>
             <ResponsiveContainer width="100%" height={Math.max(160, chartData.length * 50)}>
               <BarChart data={chartData} layout="vertical" margin={{ left: 10 }}>
@@ -76,44 +73,51 @@ export const CompareScreen = () => {
         {/* FR-25 + FR-27: Side-by-side comparison table */}
         {data?.countries && data.countries.length > 0 && (
           <div className="space-y-3">
-            {data.countries.map((c) => (
-              <div key={c.country_code} className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-200 dark:border-slate-700">
-                <div className="flex justify-between items-center mb-3">
-                  <div>
-                    <p className="font-bold text-slate-900 dark:text-white">{c.country_name}</p>
-                    <p className="text-xs text-slate-400">{c.authority_name}</p>
+            {data.countries.map((c) => {
+              const isMine = c.country_code === currentCountry?.code
+              return (
+                <div key={c.country_code}
+                  className={`bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-soft ${isMine ? 'ring-2 ring-red-500' : ''}`}>
+                  <div className="flex justify-between items-center mb-3">
+                    <div>
+                      <p className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        {c.country_name}
+                        {isMine && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300 font-medium">You</span>}
+                      </p>
+                      <p className="text-xs text-slate-400">{c.authority_name}</p>
+                    </div>
+                    <span className="bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs px-2 py-1 rounded font-mono">{c.country_code}</span>
                   </div>
-                  <span className="bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs px-2 py-1 rounded font-mono">{c.country_code}</span>
+                  <div className="grid grid-cols-2 gap-3 text-sm">
+                    <div>
+                      <p className="text-slate-400 text-xs">Local Price</p>
+                      <p className="font-semibold text-slate-900 dark:text-white tabular-nums">
+                        {c.pump_price_local.toFixed(2)} {c.currency_symbol}/L
+                      </p>
+                    </div>
+                    {/* FR-25: USD/liter */}
+                    <div>
+                      <p className="text-slate-400 text-xs">USD/liter</p>
+                      <p className="font-semibold text-slate-900 dark:text-white tabular-nums">
+                        ${c.pump_price_usd?.toFixed(4) ?? '—'}
+                      </p>
+                    </div>
+                    {/* FR-25: Tax burden % */}
+                    <div>
+                      <p className="text-slate-400 text-xs">Tax Burden</p>
+                      <p className="font-semibold text-red-600 dark:text-red-400 tabular-nums">{c.tax_burden_pct.toFixed(1)}%</p>
+                    </div>
+                    {/* FR-25: Government levy */}
+                    <div>
+                      <p className="text-slate-400 text-xs">Govt Levy/L</p>
+                      <p className="font-semibold text-slate-900 dark:text-white tabular-nums">
+                        {c.levy_per_liter.toFixed(2)} {c.currency_symbol}
+                      </p>
+                    </div>
+                  </div>
                 </div>
-                <div className="grid grid-cols-2 gap-3 text-sm">
-                  <div>
-                    <p className="text-slate-400 text-xs">Local Price</p>
-                    <p className="font-semibold text-slate-900 dark:text-white">
-                      {c.pump_price_local.toFixed(2)} {c.currency_symbol}/L
-                    </p>
-                  </div>
-                  {/* FR-25: USD/liter */}
-                  <div>
-                    <p className="text-slate-400 text-xs">USD/liter</p>
-                    <p className="font-semibold text-slate-900 dark:text-white">
-                      ${c.pump_price_usd?.toFixed(4) ?? '—'}
-                    </p>
-                  </div>
-                  {/* FR-25: Tax burden % */}
-                  <div>
-                    <p className="text-slate-400 text-xs">Tax Burden</p>
-                    <p className="font-semibold text-red-600 dark:text-red-400">{c.tax_burden_pct.toFixed(1)}%</p>
-                  </div>
-                  {/* FR-25: Government levy */}
-                  <div>
-                    <p className="text-slate-400 text-xs">Govt Levy/L</p>
-                    <p className="font-semibold text-slate-900 dark:text-white">
-                      {c.levy_per_liter.toFixed(2)} {c.currency_symbol}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         )}
       </div>

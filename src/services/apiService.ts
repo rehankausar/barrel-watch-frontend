@@ -64,15 +64,18 @@ export interface DashboardResponse {
 }
 
 export interface BreakdownLayer {
-  crude_cost: number;       crude_cost_pct: number
-  refining_margin: number;  refining_margin_pct: number
-  import_shipping: number;  import_shipping_pct: number
-  port_storage: number;     port_storage_pct: number
-  distribution: number;     distribution_pct: number
-  petroleum_levy: number;   petroleum_levy_pct: number
-  gst: number;              gst_pct: number
-  omc_margin: number;       omc_margin_pct: number
-  dealer_margin: number;    dealer_margin_pct: number
+  crude_cost: number;             crude_cost_pct: number
+  refining_margin: number;        refining_margin_pct: number
+  import_shipping: number;        import_shipping_pct: number
+  port_storage: number;           port_storage_pct: number
+  distribution: number;           distribution_pct: number
+  ifem: number;                   ifem_pct: number
+  customs_duty: number;           customs_duty_pct: number
+  climate_support_levy: number;   climate_support_levy_pct: number
+  petroleum_levy: number;         petroleum_levy_pct: number
+  gst: number;                    gst_pct: number
+  omc_margin: number;             omc_margin_pct: number
+  dealer_margin: number;          dealer_margin_pct: number
   total: number
 }
 
@@ -194,13 +197,13 @@ export const apiService = {
     product: string
     country_code: string
     alert_type?: string
-  }) {
+  }): Promise<{ alert: object; delete_token: string }> {
     const { data } = await api.post('/alerts', payload)
-    return data.alert
+    return { alert: data.alert, delete_token: data.delete_token }
   },
 
-  async deleteAlert(id: number) {
-    await api.delete(`/alerts/${id}`)
+  async deleteAlert(id: number, deleteToken: string): Promise<void> {
+    await api.delete(`/alerts/${id}`, { data: { delete_token: deleteToken } })
   },
 
   // Health

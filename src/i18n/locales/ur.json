@@ -17,7 +17,8 @@
     "delete": "حذف کریں",
     "edit": "ترمیم کریں",
     "add": "شامل کریں",
-    "close": "بند کریں"
+    "close": "بند کریں",
+    "more": "مزید"
   },
   "home": {
     "title": "بیرل واچ",
@@ -33,9 +34,19 @@
     "select_product": "مصنوع منتخب کریں",
     "petrol": "پیٹرول",
     "diesel": "ڈیزل",
+    "kerosene": "مٹی کا تیل",
+    "lpg": "ایل پی جی",
     "jet_fuel": "جیٹ ایندھن",
     "last_updated": "آخری اپڈیٹ",
-    "data_may_be_outdated": "ڈیٹا پرانا ہو سکتا ہے"
+    "data_may_be_outdated": "ڈیٹا پرانا ہو سکتا ہے",
+    "data_unavailable": "قیمتوں کا ڈیٹا عارضی طور پر دستیاب نہیں",
+    "data_unavailable_detail": "چند منٹ بعد دوبارہ کوشش کریں",
+    "world_market": "عالمی منڈی",
+    "youre_paying": "آپ ادا کر رہے ہیں",
+    "should_cost": "قیمت ہونی چاہیے",
+    "select_fuel_type": "ایندھن کی قسم منتخب کریں",
+    "tap_to_see_breakdown": "مکمل تفصیل دیکھنے کے لیے ٹیپ کریں",
+    "hide_breakdown": "مکمل تفصیل چھپائیں"
   },
   "breakdown": {
     "title": "قیمت کی تفصیل",
@@ -46,8 +57,11 @@
     "import_shipping": "درآمد اور ڈاک",
     "port_storage": "بندرگاہ اور ذخیرہ",
     "distribution": "تقسیم",
-    "petroleum_levy": "تیل کی بھاری ٹیکس",
+    "petroleum_levy": "پیٹرولیم لیوی",
     "gst": "جی ایس ٹی/ویٹ",
+    "ifem": "آئی ایف ای ایم (فریٹ)",
+    "customs_duty": "کسٹمز ڈیوٹی",
+    "climate_support_levy": "کلائمیٹ سپورٹ لیوی",
     "omc_margin": "او ایم سی حاشیہ",
     "dealer_margin": "ڈیلر حاشیہ",
     "total": "کل",
@@ -74,7 +88,10 @@
     "six_months": "6 مہینے",
     "one_year": "1 سال",
     "export": "چارٹ برآمد کریں",
-    "gap_zones": "علاقے جہاں بیرل گری لیکن پمپ کی قیمت نہیں"
+    "gap_zones": "علاقے جہاں بیرل گری لیکن پمپ کی قیمت نہیں",
+    "range_low": "کم ترین",
+    "range_avg": "اوسط",
+    "range_high": "زیادہ ترین"
   },
   "compare": {
     "title": "ملکوں کا موازنہ",
@@ -111,5 +128,24 @@
     "data_sources": "ڈیٹا کے ذرائع",
     "disclaimer": "اہم نوٹ",
     "version": "ورژن"
+  },
+  "tax": {
+    "government_take": "حکومت کا حصہ",
+    "of_pump_price": "پمپ قیمت کا",
+    "market_cost": "مارکیٹ",
+    "taxes": "ٹیکس",
+    "margins": "مارجن",
+    "scenario_current": "آج آپ ادا کر رہے ہیں",
+    "scenario_half": "آدھے ٹیکس کے ساتھ",
+    "scenario_none": "بغیر ٹیکس",
+    "estimate_note": "موجودہ سرکاری قیمت کے اجزاء سے تخمینہ"
+  },
+  "share": {
+    "you_pay": "آپ ادا کر رہے ہیں",
+    "should_cost": "قیمت ہونی چاہیے",
+    "world_market": "عالمی منڈی",
+    "as_of": "بمطابق",
+    "tagline": "پاکستان کے لیے ایندھن کی قیمتوں میں شفافیت",
+    "share_title": "میرا بیرل واچ پرائس کارڈ"
   }
 }

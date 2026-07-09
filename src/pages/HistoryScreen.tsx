@@ -3,8 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { Share2 } from 'lucide-react'
 import { useAppStore } from '../hooks/useAppStore'
 import { useHistory, useProducts } from '../hooks/useQueries'
+import { useShareImage } from '../hooks/useShareImage'
 import { Product } from '../types'
-import { productLabel } from '../utils/product'
+import { ScreenHeader } from '../components/ui/ScreenHeader'
+import { ProductToggle } from '../components/ui/ProductToggle'
+import { StatCard } from '../components/ui/StatCard'
+import { LoadingState } from '../components/ui/LoadingState'
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
   Legend, ReferenceLine, ReferenceArea, ResponsiveContainer,
@@ -20,10 +24,11 @@ export const HistoryScreen = () => {
 
   const { data, isLoading } = useHistory(currentCountry?.code ?? null, selectedProduct, range)
   const { data: products = ['petrol', 'diesel'] as Product[] } = useProducts(currentCountry?.code ?? null)
+  const { shareImage } = useShareImage()
   const isRTL = language === 'ur'
 
   if (isLoading || !currentCountry) {
-    return <div className="flex items-center justify-center min-h-screen"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600" /></div>
+    return <LoadingState />
   }
 
   const history = data?.data ?? []
@@ -46,64 +51,40 @@ export const HistoryScreen = () => {
     asymmetricPeriods.push({ start: periodStart, end: history[history.length - 1].date })
   }
 
+  // Quick stats over the visible range — more info per screen, no extra tap
+  const officialPrices = history.map((h) => h.official_price)
+  const rangeMin = officialPrices.length ? Math.min(...officialPrices) : null
+  const rangeMax = officialPrices.length ? Math.max(...officialPrices) : null
+  const rangeAvg = officialPrices.length ? officialPrices.reduce((a, b) => a + b, 0) / officialPrices.length : null
+
   // FR-23: share chart as image
-  const handleShare = async () => {
-    try {
-      const { default: html2canvas } = await import('html2canvas')
-      const canvas = await html2canvas(chartRef.current!)
-      canvas.toBlob(async (blob) => {
-        if (!blob) return
-        const file = new File([blob], 'barrelwatch-chart.png', { type: 'image/png' })
-        if (navigator.share && navigator.canShare?.({ files: [file] })) {
-          await navigator.share({ title: 'BarrelWatch Price History', files: [file] })
-        } else {
-          const url = URL.createObjectURL(blob)
-          const a = document.createElement('a')
-          a.href = url
-          a.download = 'barrelwatch-chart.png'
-          a.click()
-          URL.revokeObjectURL(url)
-        }
-      })
-    } catch {
-      console.error('Share failed')
-    }
-  }
+  const handleShare = () => shareImage({
+    element: chartRef.current,
+    filename: 'barrelwatch-chart.png',
+    title: 'BarrelWatch Price History',
+  })
 
   return (
     <div className={`pb-24 ${isRTL ? 'rtl' : 'ltr'}`} dir={isRTL ? 'rtl' : 'ltr'}>
-      <div className="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-6">
-        <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-3xl font-bold">History & Trends</h1>
-            <p className="text-slate-400 text-sm mt-1">Barrel vs pump price over time</p>
-          </div>
-          {/* FR-23: Share button */}
+      <ScreenHeader
+        title="History & Trends"
+        subtitle="Barrel vs pump price over time"
+        right={
           <button onClick={handleShare}
-            className="p-2 rounded-lg bg-slate-700 hover:bg-slate-600 transition-all min-h-[44px] min-w-[44px] flex items-center justify-center">
+            className="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-all min-h-[44px] min-w-[44px] flex items-center justify-center">
             <Share2 className="w-5 h-5" />
           </button>
-        </div>
-      </div>
+        }
+      />
 
       <div className="p-4 space-y-4">
-        {/* FR-12: Product toggle — dynamic per country */}
-        <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${products.length}, minmax(0, 1fr))` }}>
-          {products.map((p) => (
-            <button key={p} onClick={() => setSelectedProduct(p)}
-              className={`py-2 rounded-lg font-medium text-sm min-h-[44px] ${
-                selectedProduct === p ? 'bg-red-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white'
-              }`}>
-              {productLabel(p)}
-            </button>
-          ))}
-        </div>
+        <ProductToggle products={products} selected={selectedProduct} onChange={setSelectedProduct} />
 
         {/* FR-20: Time range selector */}
         <div className="flex gap-2">
           {(['1m', '3m', '6m', '1y'] as Range[]).map((r) => (
             <button key={r} onClick={() => setRange(r)}
-              className={`flex-1 py-2 rounded-lg text-sm font-medium min-h-[44px] transition-all ${
+              className={`flex-1 py-2 rounded-xl text-sm font-medium min-h-[44px] transition-all ${
                 range === r ? 'bg-red-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
               }`}>
               {r === '1m' ? '1M' : r === '3m' ? '3M' : r === '6m' ? '6M' : '1Y'}
@@ -111,8 +92,17 @@ export const HistoryScreen = () => {
           ))}
         </div>
 
+        {/* Quick stats over the selected range */}
+        {rangeMin !== null && rangeMax !== null && rangeAvg !== null && (
+          <div className="grid grid-cols-3 gap-2.5">
+            <StatCard label={t('history.range_low')} value={rangeMin.toFixed(2)} sub={`${currency_symbol}/L`} tone="success" />
+            <StatCard label={t('history.range_avg')} value={rangeAvg.toFixed(2)} sub={`${currency_symbol}/L`} />
+            <StatCard label={t('history.range_high')} value={rangeMax.toFixed(2)} sub={`${currency_symbol}/L`} tone="danger" />
+          </div>
+        )}
+
         {/* FR-19 + FR-21 + FR-22: Dual line chart with asymmetry highlights */}
-        <div ref={chartRef} className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-200 dark:border-slate-700">
+        <div ref={chartRef} className="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-soft">
           {history.length > 0 ? (
             <>
               <div className="flex items-center gap-3 mb-3 text-xs text-slate-500">

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../hooks/useAppStore'
+import { ScreenHeader } from '../components/ui/ScreenHeader'
 
 export const AboutScreen = () => {
   const { t } = useTranslation()
@@ -9,12 +10,10 @@ export const AboutScreen = () => {
 
   return (
     <div className={`pb-24 ${isRTL ? 'rtl' : 'ltr'}`} dir={isRTL ? 'rtl' : 'ltr'}>
-      <div className="bg-gradient-to-br from-navy-900 to-navy-800 text-white p-6">
-        <h1 className="text-3xl font-bold">{t('about.title')}</h1>
-      </div>
+      <ScreenHeader title={t('about.title')} />
 
       <div className="p-4 space-y-4 max-w-2xl">
-        <div className="bg-white dark:bg-slate-800 rounded-lg p-6 border border-slate-200 dark:border-slate-700">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-soft">
           <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-3">{t('about.methodology')}</h2>
           <div className="text-slate-700 dark:text-slate-300 space-y-3 text-sm">
             <p>
@@ -29,7 +28,7 @@ export const AboutScreen = () => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-800 rounded-lg p-6 border border-slate-200 dark:border-slate-700">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-soft">
           <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-3">{t('about.data_sources')}</h2>
           <ul className="text-slate-700 dark:text-slate-300 space-y-2 text-sm list-disc list-inside">
             <li>WTI/Brent crude prices: U.S. Energy Information Administration (EIA)</li>
@@ -39,7 +38,7 @@ export const AboutScreen = () => {
           </ul>
         </div>
 
-        <div className="bg-red-50 dark:bg-red-950 rounded-lg p-6 border border-red-200 dark:border-red-800">
+        <div className="bg-red-50 dark:bg-red-950 rounded-2xl p-6 shadow-soft border border-red-100 dark:border-red-900">
           <h2 className="text-xl font-bold text-red-900 dark:text-red-100 mb-3">{t('about.disclaimer')}</h2>
           <p className="text-red-800 dark:text-red-200 text-sm">
             BarrelWatch provides estimated fuel prices based on publicly available data and a structured calculation model. The figures shown are intended to be educational and indicative only. They are not official prices and should not be used for commercial or legal purposes.
@@ -49,7 +48,7 @@ export const AboutScreen = () => {
           </p>
         </div>
 
-        <div className="bg-slate-50 dark:bg-slate-700 rounded-lg p-6 border border-slate-200 dark:border-slate-600 text-center text-sm text-slate-600 dark:text-slate-300">
+        <div className="bg-slate-50 dark:bg-slate-800 rounded-2xl p-6 shadow-soft text-center text-sm text-slate-600 dark:text-slate-300">
           <p>BarrelWatch v1.0.0</p>
           <p className="mt-1">Last updated: June 2025</p>
           <p className="mt-3 text-xs">"From Barrel to Pump — Every Rupee Explained"</p>

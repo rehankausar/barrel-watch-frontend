@@ -17,7 +17,8 @@
     "delete": "Delete",
     "edit": "Edit",
     "add": "Add",
-    "close": "Close"
+    "close": "Close",
+    "more": "More"
   },
   "home": {
     "title": "BarrelWatch",
@@ -33,9 +34,19 @@
     "select_product": "Select Product",
     "petrol": "Petrol",
     "diesel": "Diesel",
+    "kerosene": "Kerosene",
+    "lpg": "LPG",
     "jet_fuel": "Jet Fuel",
     "last_updated": "Last Updated",
-    "data_may_be_outdated": "Data may be outdated"
+    "data_may_be_outdated": "Data may be outdated",
+    "data_unavailable": "Price data temporarily unavailable",
+    "data_unavailable_detail": "Please try again in a few minutes",
+    "world_market": "World Market",
+    "youre_paying": "You're Paying",
+    "should_cost": "Should Cost",
+    "select_fuel_type": "Select Fuel Type",
+    "tap_to_see_breakdown": "Tap to see full cost breakdown",
+    "hide_breakdown": "Hide full cost breakdown"
   },
   "breakdown": {
     "title": "Price Breakdown",
@@ -48,6 +59,9 @@
     "distribution": "Distribution",
     "petroleum_levy": "Petroleum Levy",
     "gst": "GST/VAT",
+    "ifem": "IFEM (Freight)",
+    "customs_duty": "Customs Duty",
+    "climate_support_levy": "Climate Support Levy",
     "omc_margin": "OMC Margin",
     "dealer_margin": "Dealer Margin",
     "total": "Total",
@@ -74,7 +88,10 @@
     "six_months": "6 Months",
     "one_year": "1 Year",
     "export": "Export Chart",
-    "gap_zones": "Zones where barrel fell but pump price did not"
+    "gap_zones": "Zones where barrel fell but pump price did not",
+    "range_low": "Range Low",
+    "range_avg": "Range Avg",
+    "range_high": "Range High"
   },
   "compare": {
     "title": "Country Comparison",
@@ -111,5 +128,24 @@
     "data_sources": "Data Sources",
     "disclaimer": "Disclaimer",
     "version": "Version"
+  },
+  "tax": {
+    "government_take": "Government Take",
+    "of_pump_price": "of pump price",
+    "market_cost": "Market",
+    "taxes": "Taxes",
+    "margins": "Margins",
+    "scenario_current": "You pay today",
+    "scenario_half": "With half tax",
+    "scenario_none": "Without tax",
+    "estimate_note": "Estimated from the current official price build-up"
+  },
+  "share": {
+    "you_pay": "You Pay",
+    "should_cost": "Should Cost",
+    "world_market": "World Market",
+    "as_of": "As of",
+    "tagline": "Fuel price transparency for Pakistan",
+    "share_title": "My BarrelWatch Price Card"
   }
 }

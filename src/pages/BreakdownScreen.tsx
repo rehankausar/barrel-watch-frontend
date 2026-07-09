@@ -2,7 +2,11 @@ import { PieChart, Pie, Cell, Tooltip, BarChart, Bar, XAxis, YAxis, CartesianGri
 import { useAppStore } from '../hooks/useAppStore'
 import { useBreakdown, useProducts } from '../hooks/useQueries'
 import { Product } from '../types'
-import { productLabel } from '../utils/product'
+import { ScreenHeader } from '../components/ui/ScreenHeader'
+import { ProductToggle } from '../components/ui/ProductToggle'
+import { CostLayers } from '../components/ui/CostLayers'
+import { TaxImpact } from '../components/ui/TaxImpact'
+import { LoadingState } from '../components/ui/LoadingState'
 
 const COLORS = ['#1e293b', '#dc2626', '#64748b']
 
@@ -13,25 +17,12 @@ export const BreakdownScreen = () => {
   const isRTL = language === 'ur'
 
   if (isLoading || !currentCountry) {
-    return <div className="flex items-center justify-center min-h-screen"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600" /></div>
+    return <LoadingState />
   }
 
   if (!data) return null
 
   const { breakdown, split, official_price, gap, currency_symbol } = data
-
-  // FR-09: layers with name, amount, % contribution
-  const layers = [
-    { name: 'Crude Cost',       value: breakdown.crude_cost,      pct: breakdown.crude_cost_pct },
-    { name: 'Refining Margin',  value: breakdown.refining_margin,  pct: breakdown.refining_margin_pct },
-    { name: 'Import/Shipping',  value: breakdown.import_shipping,  pct: breakdown.import_shipping_pct },
-    { name: 'Port & Storage',   value: breakdown.port_storage,     pct: breakdown.port_storage_pct },
-    { name: 'Distribution',     value: breakdown.distribution,     pct: breakdown.distribution_pct },
-    { name: 'Petroleum Levy',   value: breakdown.petroleum_levy,   pct: breakdown.petroleum_levy_pct },
-    { name: 'GST',              value: breakdown.gst,              pct: breakdown.gst_pct },
-    { name: 'OMC Margin',       value: breakdown.omc_margin,       pct: breakdown.omc_margin_pct },
-    { name: 'Dealer Margin',    value: breakdown.dealer_margin,    pct: breakdown.dealer_margin_pct },
-  ]
 
   const pieData = [
     { name: 'Market Cost',      value: split.market_cost.amount },
@@ -41,57 +32,28 @@ export const BreakdownScreen = () => {
 
   return (
     <div className={`pb-24 ${isRTL ? 'rtl' : 'ltr'}`} dir={isRTL ? 'rtl' : 'ltr'}>
-      <div className="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-6">
-        <h1 className="text-3xl font-bold">Price Breakdown</h1>
-        <p className="text-slate-400 text-sm mt-1">Layer-by-layer cost analysis</p>
-      </div>
+      <ScreenHeader title="Price Breakdown" subtitle="Layer-by-layer cost analysis" />
 
-      {/* FR-12: Product toggle — dynamic per country */}
-      <div className="p-4 pb-0">
-        <div className={`grid gap-2`} style={{ gridTemplateColumns: `repeat(${products.length}, minmax(0, 1fr))` }}>
-          {products.map((p) => (
-            <button key={p} onClick={() => setSelectedProduct(p)}
-              className={`py-2 rounded-lg font-medium text-sm min-h-[44px] transition-all ${
-                selectedProduct === p ? 'bg-red-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white'
-              }`}>
-              {productLabel(p)}
-            </button>
-          ))}
-        </div>
-      </div>
+      <div className="p-4 space-y-4">
+        <ProductToggle products={products} selected={selectedProduct} onChange={setSelectedProduct} />
 
-      <div className="p-4 space-y-6">
-        {/* FR-08: Waterfall bar chart */}
-        <div className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-200 dark:border-slate-700">
-          <h2 className="font-bold text-slate-900 dark:text-white mb-4 text-sm">Cost Waterfall</h2>
-          <ResponsiveContainer width="100%" height={260}>
-            <BarChart data={layers} margin={{ bottom: 60 }}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" angle={-45} textAnchor="end" tick={{ fontSize: 10 }} />
-              <YAxis tick={{ fontSize: 10 }} />
-              <Tooltip formatter={(v: number) => [`${v.toFixed(2)} ${currency_symbol}`, '']} />
-              <Bar dataKey="value" fill="#dc2626" radius={[3, 3, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-
-        {/* FR-11: Should Be vs Currently Is */}
+        {/* Should Be vs Currently Is */}
         {official_price && gap && (
-          <div className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-200 dark:border-slate-700">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-soft">
             <h3 className="font-bold text-slate-900 dark:text-white mb-4 text-sm">Should Be vs Currently Is</h3>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="text-center p-3 bg-green-50 dark:bg-green-950 rounded-lg">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="text-center p-3 bg-green-50 dark:bg-green-950 rounded-xl">
                 <p className="text-green-700 dark:text-green-300 text-xs font-medium mb-1">Should Be</p>
-                <p className="text-2xl font-bold text-green-800 dark:text-green-200">{breakdown.total.toFixed(2)}</p>
+                <p className="text-2xl font-bold text-green-800 dark:text-green-200 tabular-nums">{breakdown.total.toFixed(2)}</p>
                 <p className="text-xs text-green-600 dark:text-green-400">{currency_symbol}/liter</p>
               </div>
-              <div className="text-center p-3 bg-red-50 dark:bg-red-950 rounded-lg">
+              <div className="text-center p-3 bg-red-50 dark:bg-red-950 rounded-xl">
                 <p className="text-red-700 dark:text-red-300 text-xs font-medium mb-1">Currently Is</p>
-                <p className="text-2xl font-bold text-red-800 dark:text-red-200">{official_price.toFixed(2)}</p>
+                <p className="text-2xl font-bold text-red-800 dark:text-red-200 tabular-nums">{official_price.toFixed(2)}</p>
                 <p className="text-xs text-red-600 dark:text-red-400">{currency_symbol}/liter</p>
               </div>
             </div>
-            <div className={`mt-3 text-center py-2 rounded-lg text-sm font-semibold ${
+            <div className={`mt-3 text-center py-2 rounded-xl text-sm font-semibold ${
               gap.type === 'overcharge' ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300'
               : gap.type === 'undercharge' ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300'
               : 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300'
@@ -101,35 +63,47 @@ export const BreakdownScreen = () => {
           </div>
         )}
 
-        {/* FR-09: Layer table with % contribution */}
-        <div className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-200 dark:border-slate-700">
-          <h3 className="font-bold text-slate-900 dark:text-white mb-3 text-sm">Cost Layers</h3>
-          <div className="space-y-2">
-            {layers.map((layer) => (
-              <div key={layer.name} className="flex items-center gap-2">
-                <div className="flex-1">
-                  <div className="flex justify-between text-xs mb-1">
-                    <span className="text-slate-600 dark:text-slate-400">{layer.name}</span>
-                    <span className="font-medium text-slate-900 dark:text-white">
-                      {layer.value.toFixed(2)} {currency_symbol}
-                      <span className="text-slate-400 ml-1">({layer.pct}%)</span>
-                    </span>
-                  </div>
-                  <div className="h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full">
-                    <div className="h-full bg-red-500 rounded-full" style={{ width: `${Math.min(layer.pct, 100)}%` }} />
-                  </div>
-                </div>
-              </div>
-            ))}
-            <div className="flex justify-between pt-2 border-t border-slate-200 dark:border-slate-600 font-bold text-sm">
-              <span className="text-slate-900 dark:text-white">Total (Theoretical)</span>
-              <span className="text-slate-900 dark:text-white">{breakdown.total.toFixed(2)} {currency_symbol}</span>
-            </div>
-          </div>
+        {/* Government take: taxes as share of pump price + no-tax scenarios */}
+        <TaxImpact breakdown={breakdown} split={split} officialPrice={official_price} currencySymbol={currency_symbol} />
+
+        {/* Waterfall bar chart */}
+        <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-soft">
+          <h2 className="font-bold text-slate-900 dark:text-white mb-4 text-sm">Cost Waterfall</h2>
+          <ResponsiveContainer width="100%" height={260}>
+            <BarChart
+              data={[
+                { name: 'Crude Cost',            value: breakdown.crude_cost },
+                { name: 'Refining Margin',       value: breakdown.refining_margin },
+                { name: 'Import/Shipping',       value: breakdown.import_shipping },
+                { name: 'Port & Storage',        value: breakdown.port_storage },
+                { name: 'Distribution',          value: breakdown.distribution },
+                { name: 'IFEM',                  value: breakdown.ifem },
+                { name: 'Customs Duty',          value: breakdown.customs_duty },
+                { name: 'Climate Support Levy',  value: breakdown.climate_support_levy },
+                { name: 'Petroleum Levy',        value: breakdown.petroleum_levy },
+                { name: 'GST',                   value: breakdown.gst },
+                { name: 'OMC Margin',            value: breakdown.omc_margin },
+                { name: 'Dealer Margin',         value: breakdown.dealer_margin },
+              ].filter((d) => d.value !== 0)}
+              margin={{ bottom: 60 }}
+            >
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="name" angle={-45} textAnchor="end" tick={{ fontSize: 10 }} />
+              <YAxis tick={{ fontSize: 10 }} />
+              <Tooltip formatter={(v: number) => [`${v.toFixed(2)} ${currency_symbol}`, '']} />
+              <Bar dataKey="value" fill="#dc2626" radius={[3, 3, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
         </div>
 
-        {/* FR-13: Pie chart — Market Cost vs Gov Taxes vs Margins */}
-        <div className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-200 dark:border-slate-700">
+        {/* Layer list with icons + % contribution */}
+        <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-soft">
+          <h3 className="font-bold text-slate-900 dark:text-white mb-3 text-sm">Cost Layers</h3>
+          <CostLayers breakdown={breakdown} currencySymbol={currency_symbol} variant="full" />
+        </div>
+
+        {/* Pie chart — Market Cost vs Gov Taxes vs Margins */}
+        <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-soft">
           <h3 className="font-bold text-slate-900 dark:text-white mb-4 text-sm">Cost Split</h3>
           <ResponsiveContainer width="100%" height={200}>
             <PieChart>
