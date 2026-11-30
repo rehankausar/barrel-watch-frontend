@@ -150,7 +150,13 @@ export const HomeScreen = () => {
         updatedLabel={t('home.updated', { time: formatUpdated(price?.official_updated ?? live.updated_at, language) })}
         onRefresh={() => void refetch()}
         isRefreshing={isFetching}
-        staleLabel={price?.is_stale ? t('home.stale_warning') : null}
+        staleLabel={
+          price?.awaiting_new_rate
+            ? t('home.awaiting_new_rate')
+            : price?.is_stale
+              ? t('home.stale_warning')
+              : null
+        }
         emptyLabel={t('home.no_price', { product: productName })}
       />
 

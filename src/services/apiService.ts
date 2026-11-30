@@ -71,6 +71,10 @@ export interface DashboardResponse {
       consumer_impact: string
       official_updated: string | null
       is_stale: boolean
+      // Monthly product (LPG) still on last month's rate because this
+      // month's hasn't been announced (Dec 2026: OGRA notifies only the
+      // producer price; PSO/SSGC haven't published a consumer price yet).
+      awaiting_new_rate?: boolean
     }
   }
 }
