@@ -1,57 +1,35 @@
 {
   "common": {
-    "home": "Home",
-    "breakdown": "Breakdown",
-    "simulator": "Simulator",
-    "history": "History",
-    "compare": "Compare",
-    "alerts": "Alerts",
-    "settings": "Settings",
-    "about": "About",
     "loading": "Loading...",
     "error": "Error",
     "retry": "Retry",
     "back": "Back",
-    "save": "Save",
-    "cancel": "Cancel",
-    "delete": "Delete",
-    "edit": "Edit",
-    "add": "Add",
-    "close": "Close",
-    "more": "More"
+    "close": "Close"
   },
   "home": {
     "title": "BarrelWatch",
     "subtitle": "From Barrel to Pump - Every Rupee Explained",
-    "wti_price": "WTI Price",
-    "brent_price": "Brent Price",
-    "exchange_rate": "Exchange Rate",
-    "theoretical_price": "Theoretical Price",
-    "official_price": "Official Price",
-    "transparency_gap": "Transparency Gap",
-    "consumer_benefit": "Consumer Benefit",
-    "consumer_overcharged": "Overcharged",
-    "select_product": "Select Product",
     "petrol": "Petrol",
     "diesel": "Diesel",
     "kerosene": "Kerosene",
     "lpg": "LPG",
     "jet_fuel": "Jet Fuel",
-    "last_updated": "Last Updated",
-    "data_may_be_outdated": "Data may be outdated",
+    "pump_price_today": "Pump price today",
+    "pre_tax": "Pre-tax",
+    "should_cost": "Should cost",
+    "youre_paying": "You pay",
+    "verdict_tax": "{{amount}}/{{unit}} of this is government tax ({{pct}}%)",
+    "verdict_over": "{{amount}}/{{unit}} above import parity",
+    "verdict_under": "{{amount}}/{{unit}} below import parity",
+    "verdict_aligned": "In line with import parity",
+    "updated": "Updated {{time}}",
+    "stale_warning": "Official price over 48h old",
+    "no_price": "No {{product}} price published",
+    "no_price_detail": "The regulator has not published a price for this fuel yet — pick another one above.",
     "data_unavailable": "Price data temporarily unavailable",
-    "data_unavailable_detail": "Please try again in a few minutes",
-    "world_market": "World Market",
-    "youre_paying": "You're Paying",
-    "should_cost": "Should Cost",
-    "select_fuel_type": "Select Fuel Type",
-    "tap_to_see_breakdown": "Tap to see full cost breakdown",
-    "hide_breakdown": "Hide full cost breakdown"
+    "data_unavailable_detail": "Please try again in a few minutes"
   },
   "breakdown": {
-    "title": "Price Breakdown",
-    "should_be": "Should Be",
-    "currently_is": "Currently Is",
     "crude_cost": "Crude Cost",
     "refining_margin": "Refining Margin",
     "import_shipping": "Import & Shipping",
@@ -64,81 +42,52 @@
     "climate_support_levy": "Climate Support Levy",
     "omc_margin": "OMC Margin",
     "dealer_margin": "Dealer Margin",
-    "total": "Total",
-    "market_cost": "Market Cost",
-    "government_taxes": "Government Taxes",
-    "all_margins": "All Margins"
-  },
-  "simulator": {
-    "title": "What-If Simulator",
-    "barrel_price": "Barrel Price (USD)",
-    "exchange_rate": "Exchange Rate",
-    "expected_price": "Expected Price",
-    "current_price": "Current Price",
-    "difference": "Difference",
-    "at_this_price": "If barrel is {{price}}, pump price should be {{expected}} - currently it is {{current}}"
-  },
-  "history": {
-    "title": "Historical Trends",
-    "crude_price": "Crude Price",
-    "pump_price": "Pump Price",
-    "range": "Time Range",
-    "one_month": "1 Month",
-    "three_months": "3 Months",
-    "six_months": "6 Months",
-    "one_year": "1 Year",
-    "export": "Export Chart",
-    "gap_zones": "Zones where barrel fell but pump price did not",
-    "range_low": "Range Low",
-    "range_avg": "Range Avg",
-    "range_high": "Range High"
-  },
-  "compare": {
-    "title": "Country Comparison",
-    "select_countries": "Select up to 4 countries",
-    "pump_price_local": "Pump Price (Local)",
-    "pump_price_usd": "Pump Price (USD/L)",
-    "tax_burden": "Tax Burden %",
-    "levy_per_liter": "Levy per Liter"
-  },
-  "alerts": {
-    "title": "Price Alerts",
-    "set_threshold": "Set Barrel Price Threshold",
-    "notify_below": "Notify if barrel drops below",
-    "notify_above": "Notify if barrel rises above",
-    "active_alerts": "Active Alerts",
-    "no_alerts": "No alerts set",
-    "create_alert": "Create Alert"
-  },
-  "settings": {
-    "title": "Settings",
-    "country": "Country",
-    "currency": "Currency",
-    "language": "Language",
-    "dark_mode": "Dark Mode",
-    "english": "English",
-    "urdu": "Urdu",
-    "select_country": "Select Country",
-    "override_currency": "Override Currency Display"
-  },
-  "about": {
-    "title": "About & Methodology",
-    "methodology": "Methodology",
-    "formula": "12-Step Price Conversion Formula",
-    "data_sources": "Data Sources",
-    "disclaimer": "Disclaimer",
-    "version": "Version"
+    "total": "Total"
   },
   "tax": {
-    "government_take": "Government Take",
+    "where_money_goes": "Where your money goes",
+    "government_take": "Government take",
     "of_pump_price": "of pump price",
-    "market_cost": "Market",
+    "cost": "Cost",
     "taxes": "Taxes",
     "margins": "Margins",
+    "other": "Other",
     "scenario_current": "You pay today",
     "scenario_half": "With half tax",
     "scenario_none": "Without tax",
+    "full_breakdown": "Full price breakdown",
+    "hide_breakdown": "Hide full breakdown",
+    "source_note": "From the regulator's own published daily price buildup",
     "estimate_note": "Estimated from the current official price build-up"
+  },
+  "market": {
+    "title": "World market",
+    "wti": "WTI crude",
+    "brent": "Brent crude",
+    "fx": "USD/{{currency}}",
+    "as_of": "Crude & exchange rate as of {{date}}"
+  },
+  "notify": {
+    "turn_on": "Turn on price notifications",
+    "turn_off": "Turn off price notifications",
+    "on": "You will be notified when the official price changes",
+    "off": "Price notifications turned off",
+    "unavailable": "Notifications are not available on this device",
+    "denied": "Notifications are blocked — allow them for BarrelWatch in your phone settings",
+    "error": "Could not update notifications — please try again"
+  },
+  "settings": {
+    "language": "Language",
+    "dark_mode": "Dark mode",
+    "select_country": "Select country"
+  },
+  "footer": {
+    "how_calculated": "How is this calculated?",
+    "methodology": "Where the regulator publishes its own daily cost buildup (Pakistan: OGRA), BarrelWatch shows those exact figures. Everywhere else it estimates an import-parity price — crude price × the product's crack ratio × the exchange rate, plus published levies, taxes and margins — and compares it with the official pump price. All figures are educational estimates, not official prices.",
+    "source": "Official price: {{authority}}",
+    "view_source": "View source",
+    "privacy": "Privacy",
+    "terms": "Terms"
   },
   "share": {
     "you_pay": "You Pay",
@@ -146,6 +95,8 @@
     "world_market": "World Market",
     "as_of": "As of",
     "tagline": "Fuel price transparency for Pakistan",
-    "share_title": "My BarrelWatch Price Card"
+    "share_title": "My BarrelWatch Price Card",
+    "breakdown_title": "Full Cost Breakdown",
+    "total": "Total"
   }
 }

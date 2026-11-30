@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { Country, Product } from '../types'
+import { type Language, storeLanguage, storedLanguage } from '../i18n/languages'
 
 interface AppStore {
   currentCountry: Country | null
@@ -8,8 +9,8 @@ interface AppStore {
   selectedProduct: Product
   setSelectedProduct: (product: Product) => void
 
-  language: 'en' | 'ur'
-  setLanguage: (lang: 'en' | 'ur') => void
+  language: Language
+  setLanguage: (lang: Language) => void
 
   darkMode: boolean
   setDarkMode: (dark: boolean) => void
@@ -31,9 +32,9 @@ export const useAppStore = create<AppStore>((set) => ({
   selectedProduct: 'petrol',
   setSelectedProduct: (product) => set({ selectedProduct: product }),
 
-  language: (localStorage.getItem('barrelwatch_language') as 'en' | 'ur') || 'en',
+  language: storedLanguage(),
   setLanguage: (lang) => {
-    localStorage.setItem('barrelwatch_language', lang)
+    storeLanguage(lang)
     set({ language: lang })
   },
 

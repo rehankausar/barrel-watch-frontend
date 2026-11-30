@@ -33,7 +33,7 @@ export interface PriceSnapshot {
   theoretical_price: number
   official_price: number
   transparency_gap: number
-  gap_type: 'overcharge' | 'undercharge' | 'aligned'
+  gap_type: 'overcharge' | 'undercharge' | 'aligned' | 'tax_burden'
   snapshotted_at: string
 }
 

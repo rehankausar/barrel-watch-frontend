@@ -1,30 +1,55 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AlertCircle, Clock, Globe, Share2, Wallet, Scale } from 'lucide-react'
+import { Share2 } from 'lucide-react'
 import { useAppStore } from '../hooks/useAppStore'
-import { useDashboard, useProducts, useBreakdown } from '../hooks/useQueries'
+import { isRtlLanguage } from '../i18n/languages'
+import { useDashboard, useProducts, useBreakdown, useCountries } from '../hooks/useQueries'
 import { useShareImage } from '../hooks/useShareImage'
 import { Product } from '../types'
-import { ScreenHeader } from '../components/ui/ScreenHeader'
-import { StatCard } from '../components/ui/StatCard'
-import { GapGauge } from '../components/ui/GapGauge'
-import { CostLayers } from '../components/ui/CostLayers'
+import { productUnit } from '../utils/product'
+import { formatDate, formatUpdated } from '../utils/time'
+import { PriceHero, VerdictTone } from '../components/ui/PriceHero'
+import { CountrySelect } from '../components/ui/CountrySelect'
+import { NotifyButton } from '../components/ui/NotifyButton'
 import { ProductToggle } from '../components/ui/ProductToggle'
+import { CostLayers } from '../components/ui/CostLayers'
+import { TaxImpact } from '../components/ui/TaxImpact'
+import { MarketStrip } from '../components/ui/MarketStrip'
+import { AppFooter } from '../components/ui/AppFooter'
 import { LoadingState } from '../components/ui/LoadingState'
 import { ErrorState } from '../components/ui/ErrorState'
-import { TaxImpact } from '../components/ui/TaxImpact'
 import { ShareCard } from '../components/share/ShareCard'
+
+// Stable identity so the product-availability effect below doesn't re-run on
+// every render while the real list is still loading.
+const DEFAULT_PRODUCTS: Product[] = ['petrol', 'diesel']
+
+const VERDICT_TONE: Record<string, VerdictTone> = {
+  tax_burden: 'tax',
+  overcharge: 'over',
+  undercharge: 'under',
+  aligned: 'neutral',
+}
 
 export const HomeScreen = () => {
   const { t } = useTranslation()
-  const { currentCountry, selectedProduct, setSelectedProduct, language } = useAppStore()
-  const { data: dashboard, isLoading, isError, refetch, dataUpdatedAt } = useDashboard(currentCountry?.code ?? null)
-  const { data: products = ['petrol', 'diesel'] as Product[] } = useProducts(currentCountry?.code ?? null)
-  const [gaugeExpanded, setGaugeExpanded] = useState(false)
-  const { data: breakdownData } = useBreakdown(currentCountry?.code ?? null, selectedProduct)
+  const { currentCountry, setCurrentCountry, selectedProduct, setSelectedProduct, language } = useAppStore()
+  const { data: countries = [] } = useCountries()
+  const { data: dashboard, isLoading, isError, refetch, isFetching } = useDashboard(currentCountry?.code ?? null)
+  const { data: products = DEFAULT_PRODUCTS } = useProducts(currentCountry?.code ?? null)
+  const productAvailable = products.includes(selectedProduct)
+  const { data: breakdownData } = useBreakdown(currentCountry?.code ?? null, selectedProduct, productAvailable)
   const { shareImage } = useShareImage()
   const shareCardRef = useRef<HTMLDivElement>(null)
-  const isRTL = language === 'ur'
+  const isRTL = isRtlLanguage(language)
+
+  // Countries sell different fuels — switching to one that doesn't sell the
+  // selected product must land on something real, not an empty screen.
+  useEffect(() => {
+    if (products.length > 0 && !productAvailable) {
+      setSelectedProduct(products[0])
+    }
+  }, [products, productAvailable, setSelectedProduct])
 
   if (isLoading || !currentCountry) {
     return <LoadingState />
@@ -34,7 +59,6 @@ export const HomeScreen = () => {
     return (
       <ErrorState
         title={t('home.data_unavailable')}
-        extra={isRTL ? <p className="text-slate-700 dark:text-slate-300 font-medium mt-1">قیمتوں کا ڈیٹا عارضی طور پر دستیاب نہیں</p> : undefined}
         detail={t('home.data_unavailable_detail')}
         retryLabel={t('common.retry')}
         onRetry={() => void refetch()}
@@ -45,8 +69,34 @@ export const HomeScreen = () => {
 
   const price = dashboard.prices[selectedProduct]
   const live = dashboard.live_data
-  const lastUpdated = dataUpdatedAt ? new Date(dataUpdatedAt).toLocaleTimeString() : '—'
-  const payingTone = price?.gap_type === 'overcharge' ? 'danger' : price?.gap_type === 'undercharge' ? 'success' : 'default'
+  const unit = productUnit(selectedProduct)
+  const currency = currentCountry.currency_symbol
+  const productName = t(`home.${selectedProduct}`)
+
+  // The headline verdict, built from the numbers rather than the API's English
+  // prose, so it reads correctly in Urdu too.
+  const verdict = price
+    ? (() => {
+        const tone = VERDICT_TONE[price.gap_type] ?? 'neutral'
+        const amount = `${Math.abs(price.transparency_gap).toFixed(2)} ${currency}`
+        const pct = price.official_price > 0
+          ? ((Math.abs(price.transparency_gap) / price.official_price) * 100).toFixed(1)
+          : '0'
+        if (tone === 'tax') return { tone, text: t('home.verdict_tax', { amount, unit, pct }) }
+        if (tone === 'over') return { tone, text: t('home.verdict_over', { amount, unit }) }
+        if (tone === 'under') return { tone, text: t('home.verdict_under', { amount, unit }) }
+        return { tone, text: t('home.verdict_aligned') }
+      })()
+    : null
+
+  const compareLabel = price
+    ? `${price.gap_type === 'tax_burden' ? t('home.pre_tax') : t('home.should_cost')} ${price.theoretical_price.toFixed(2)} · ${t('home.youre_paying')} ${price.official_price.toFixed(2)}`
+    : undefined
+
+  // Any regulatory component carries the document it was published in — use it
+  // to credit (and link) the actual source under the page.
+  const regulatory = breakdownData?.breakdown.regulatory_components
+  const sourceEntry = regulatory ? Object.values(regulatory).find((c) => c.source_url) : undefined
 
   const handleShare = () => shareImage({
     element: shareCardRef.current,
@@ -56,110 +106,92 @@ export const HomeScreen = () => {
   })
 
   return (
-    <div className={`pb-24 ${isRTL ? 'rtl' : 'ltr'}`} dir={isRTL ? 'rtl' : 'ltr'}>
-      <ScreenHeader
-        title={t('home.title')}
-        subtitle={t('home.subtitle')}
-        right={
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1 text-xs text-slate-400">
-              <Clock className="w-3 h-3" />
-              <span>{lastUpdated}</span>
-            </div>
+    <div className={isRTL ? 'rtl' : 'ltr'} dir={isRTL ? 'rtl' : 'ltr'}>
+      <PriceHero
+        brand="BarrelWatch"
+        actions={
+          <>
+            <CountrySelect
+              countries={countries}
+              selected={currentCountry}
+              onChange={setCurrentCountry}
+              label={t('settings.select_country')}
+            />
+            <NotifyButton
+              countryCode={currentCountry.code}
+              product={selectedProduct}
+              barrelPrice={live.wti_price}
+            />
             {price && (
               <button
                 onClick={handleShare}
                 aria-label={t('share.share_title')}
-                className="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-all min-h-[44px] min-w-[44px] flex items-center justify-center"
+                className="w-9 h-9 rounded-full bg-white/10 text-slate-200 active:bg-white/20 flex items-center justify-center transition-colors"
               >
-                <Share2 className="w-5 h-5" />
+                <Share2 className="w-4 h-4" />
               </button>
             )}
-          </div>
+          </>
         }
+        tabs={
+          <ProductToggle
+            products={products}
+            selected={selectedProduct}
+            onChange={setSelectedProduct}
+            variant="dark"
+          />
+        }
+        contextLabel={`${productName} · ${t('home.pump_price_today')}`}
+        currencySymbol={currency}
+        price={price ? price.official_price.toFixed(2) : null}
+        unit={unit}
+        verdict={verdict}
+        compareLabel={compareLabel}
+        updatedLabel={t('home.updated', { time: formatUpdated(price?.official_updated ?? live.updated_at, language) })}
+        onRefresh={() => void refetch()}
+        isRefreshing={isFetching}
+        staleLabel={price?.is_stale ? t('home.stale_warning') : null}
+        emptyLabel={t('home.no_price', { product: productName })}
       />
 
-      {price?.is_stale && (
-        <div className="bg-yellow-50 dark:bg-yellow-950 border-l-4 border-yellow-500 p-3 mx-4 mt-4 rounded-r-lg flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 text-yellow-600 flex-shrink-0" />
-          <p className="text-yellow-800 dark:text-yellow-200 text-sm">Official price data may be outdated (&gt;48h)</p>
-        </div>
-      )}
-
-      <div className="p-4 space-y-4">
-        {/* Hero: World price vs what you pay vs what it should cost */}
-        {price && (
-          <div className="grid grid-cols-3 gap-2.5">
-            <StatCard
-              label={t('home.world_market')}
-              icon={<Globe className="w-3.5 h-3.5" />}
-              value={`$${live.wti_price.toFixed(2)}`}
-              sub={`Brent $${live.brent_price.toFixed(2)}`}
-            />
-            <StatCard
-              label={t('home.youre_paying')}
-              icon={<Wallet className="w-3.5 h-3.5" />}
-              value={price.official_price.toFixed(2)}
-              sub={`${currentCountry.currency_symbol}/L`}
-              tone={payingTone}
-            />
-            <StatCard
-              label={t('home.should_cost')}
-              icon={<Scale className="w-3.5 h-3.5" />}
-              value={price.theoretical_price.toFixed(2)}
-              sub={`${currentCountry.currency_symbol}/L`}
-            />
-          </div>
-        )}
-
-        <p className="text-xs text-slate-400 text-center">
-          USD/{currentCountry.currency_code} exchange rate: {live.exchange_rate.toFixed(2)}
-        </p>
-
-        {/* Transparency gap — tap to reveal the full cost breakdown inline */}
-        {price && (
-          <GapGauge
-            theoretical={price.theoretical_price}
-            official={price.official_price}
-            currencySymbol={currentCountry.currency_symbol}
-            gapType={price.gap_type}
-            gapValue={price.transparency_gap}
-            consumerImpact={price.consumer_impact}
-            expanded={gaugeExpanded}
-            onToggle={() => setGaugeExpanded((v) => !v)}
-            labels={{
-              should: t('home.should_cost'),
-              youPay: t('home.youre_paying'),
-              tapToExpand: t('home.tap_to_see_breakdown'),
-              hideBreakdown: t('home.hide_breakdown'),
-            }}
-          >
-            {breakdownData ? (
-              <CostLayers breakdown={breakdownData.breakdown} currencySymbol={currentCountry.currency_symbol} variant="compact" />
-            ) : (
-              <div className="flex justify-center py-4">
-                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-red-600" />
-              </div>
-            )}
-          </GapGauge>
-        )}
-
-        {/* Government take: how much of the pump price is tax, and what you'd pay without it */}
-        {price && breakdownData && (
+      <main className="p-4 space-y-3">
+        {!price ? (
+          <p className="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-soft text-sm text-slate-500 dark:text-slate-400">
+            {t('home.no_price_detail')}
+          </p>
+        ) : breakdownData ? (
           <TaxImpact
             breakdown={breakdownData.breakdown}
             split={breakdownData.split}
             officialPrice={price.official_price}
-            currencySymbol={currentCountry.currency_symbol}
-          />
+            currencySymbol={currency}
+            unit={unit}
+          >
+            <CostLayers breakdown={breakdownData.breakdown} currencySymbol={currency} variant="compact" />
+          </TaxImpact>
+        ) : (
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-soft animate-pulse space-y-3">
+            <div className="h-3 w-1/3 rounded bg-slate-100 dark:bg-slate-700" />
+            <div className="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-700" />
+            <div className="h-3 w-2/3 rounded bg-slate-100 dark:bg-slate-700" />
+            <div className="h-3 w-1/2 rounded bg-slate-100 dark:bg-slate-700" />
+          </div>
         )}
 
-        {/* Product selector — dynamic per country */}
-        <div>
-          <p className="text-slate-500 dark:text-slate-400 text-xs font-medium mb-2">{t('home.select_fuel_type')}</p>
-          <ProductToggle products={products} selected={selectedProduct} onChange={setSelectedProduct} />
-        </div>
-      </div>
+        <MarketStrip
+          wtiPrice={live.wti_price}
+          brentPrice={live.brent_price}
+          exchangeRate={live.exchange_rate}
+          currencyCode={currentCountry.currency_code}
+          asOfLabel={t('market.as_of', { date: formatDate(live.data_date ?? live.updated_at, language) })}
+        />
+      </main>
+
+      <AppFooter
+        authorityName={dashboard.country.authority_name}
+        sourceUrl={sourceEntry?.source_url}
+        sourceDate={sourceEntry?.effective_date ? formatDate(sourceEntry.effective_date, language) : null}
+      />
 
       {/* Off-viewport, always mounted so the ref is capture-ready the instant Share is tapped */}
       {price && (
@@ -167,25 +199,44 @@ export const HomeScreen = () => {
           <div ref={shareCardRef}>
             <ShareCard
               countryName={currentCountry.name}
-              productLabel={t(`home.${selectedProduct}`)}
-              currencySymbol={currentCountry.currency_symbol}
+              productLabel={productName}
+              currencySymbol={currency}
               currencyCode={currentCountry.currency_code}
               officialPrice={price.official_price}
               theoreticalPrice={price.theoretical_price}
               gapType={price.gap_type}
-              consumerImpact={price.consumer_impact}
+              consumerImpact={verdict?.text ?? price.consumer_impact}
               wtiPrice={live.wti_price}
               brentPrice={live.brent_price}
               exchangeRate={live.exchange_rate}
-              updatedAtLabel={lastUpdated}
+              updatedAtLabel={formatDate(price.official_updated ?? live.updated_at, language)}
               isRTL={isRTL}
+              breakdown={breakdownData?.breakdown}
+              breakdownLabels={{
+                crude_cost: t('breakdown.crude_cost'),
+                refining_margin: t('breakdown.refining_margin'),
+                import_shipping: t('breakdown.import_shipping'),
+                port_storage: t('breakdown.port_storage'),
+                distribution: t('breakdown.distribution'),
+                ifem: t('breakdown.ifem'),
+                customs_duty: t('breakdown.customs_duty'),
+                climate_support_levy: t('breakdown.climate_support_levy'),
+                petroleum_levy: t('breakdown.petroleum_levy'),
+                gst: t('breakdown.gst'),
+                omc_margin: t('breakdown.omc_margin'),
+                dealer_margin: t('breakdown.dealer_margin'),
+              }}
               labels={{
                 youPay: t('share.you_pay'),
-                shouldCost: t('share.should_cost'),
+                // Same distinction the hero makes: with a live regulator buildup
+                // the comparison figure is the pre-tax price, not an estimate.
+                shouldCost: price.gap_type === 'tax_burden' ? t('home.pre_tax') : t('share.should_cost'),
                 worldMarket: t('share.world_market'),
                 asOf: t('share.as_of'),
                 tagline: t('share.tagline'),
                 appName: 'BarrelWatch',
+                breakdownTitle: t('share.breakdown_title'),
+                total: t('share.total'),
               }}
             />
           </div>

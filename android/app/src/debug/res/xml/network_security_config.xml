@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  DEBUG BUILDS ONLY (src/debug is not part of release builds).
+  Allows plain HTTP to the Mac's dev API through `adb reverse tcp:8000 tcp:8000`,
+  i.e. VITE_API_BASE_URL=http://localhost:8000/api/v1 in .env.mobile.dev.
+  Release builds keep Android's default: HTTPS only.
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">127.0.0.1</domain>
+    </domain-config>
+</network-security-config>

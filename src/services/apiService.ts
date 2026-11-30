@@ -49,13 +49,25 @@ export interface DashboardResponse {
     brent_price: number
     exchange_rate: number
     updated_at: string
+    /** Trading day the crude/FX figures belong to — not the ingestion time. */
+    data_date?: string
+    data_available?: boolean
   }
   prices: {
     [product: string]: {
       theoretical_price: number
       official_price: number
+      // Actual last-synced retail price — always present, even when
+      // official_price above is showing OGRA's own declared figure instead
+      // (PK petrol/diesel with a live daily buildup; see gap_type below).
+      // Compare the two to see if retail has lagged OGRA's latest figure.
+      retail_price?: number
       transparency_gap: number
-      gap_type: 'overcharge' | 'undercharge' | 'aligned'
+      // 'tax_burden' (PK petrol/diesel, when OGRA's own live daily cost
+      // buildup is available): transparency_gap is the tax amount baked
+      // into official_price, not an over/undercharge verdict — theoretical_price
+      // here is OGRA's own pre-tax figure, not an independent estimate.
+      gap_type: 'overcharge' | 'undercharge' | 'aligned' | 'tax_burden'
       consumer_impact: string
       official_updated: string | null
       is_stale: boolean
@@ -77,6 +89,23 @@ export interface BreakdownLayer {
   omc_margin: number;             omc_margin_pct: number
   dealer_margin: number;          dealer_margin_pct: number
   total: number
+  // Present only when calculation_method === 'ogra_declared_buildup' — OGRA's
+  // own "price before Petroleum Levy, Climate Support Levy & Sales Tax" row.
+  total_before_tax?: number
+  // 'ogra_declared_buildup' (PK petrol/diesel, when a live OGRA daily cost
+  // buildup exists for today) vs 'independent_estimate' (crack_ratio × WTI,
+  // used everywhere else, or as the fallback when no live buildup exists).
+  calculation_method?: 'ogra_declared_buildup' | 'independent_estimate'
+  // Present with a live buildup: every component exactly as the regulator
+  // published it, each carrying the document it was read from.
+  regulatory_components?: Record<string, {
+    label: string
+    amount: number
+    unit?: string
+    effective_date?: string
+    source_url?: string
+    document_type?: string
+  }>
 }
 
 export interface BreakdownResponse {
@@ -92,6 +121,7 @@ export interface BreakdownResponse {
     margins:          { amount: number; percent: number }
   }
   official_price: number | null
+  retail_price?: number | null
   gap: { gap: number; type: string; theoretical: number; official: number; consumer_impact: string } | null
 }
 
@@ -197,9 +227,15 @@ export const apiService = {
     product: string
     country_code: string
     alert_type?: string
+    locale?: string
   }): Promise<{ alert: object; delete_token: string }> {
     const { data } = await api.post('/alerts', payload)
     return { alert: data.alert, delete_token: data.delete_token }
+  },
+
+  /** Switch the language this alert's pushes are written in. */
+  async updateAlertLocale(id: number, deleteToken: string, locale: string): Promise<void> {
+    await api.patch(`/alerts/${id}`, { delete_token: deleteToken, locale })
   },
 
   async deleteAlert(id: number, deleteToken: string): Promise<void> {

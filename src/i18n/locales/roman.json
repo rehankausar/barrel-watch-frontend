@@ -1,0 +1,102 @@
+{
+  "common": {
+    "loading": "Load ho raha hai...",
+    "error": "Koi masla aa gaya",
+    "retry": "Dobara try karein",
+    "back": "Wapas",
+    "close": "Band karein"
+  },
+  "home": {
+    "title": "BarrelWatch",
+    "subtitle": "Barrel se pump tak — har rupay ka hisaab",
+    "petrol": "Petrol",
+    "diesel": "Diesel",
+    "kerosene": "Mitti ka tel",
+    "lpg": "LPG",
+    "jet_fuel": "Jet fuel",
+    "pump_price_today": "Aaj ka pump rate",
+    "pre_tax": "Tax ke baghair",
+    "should_cost": "Qeemat honi chahiye",
+    "youre_paying": "Aap de rahe hain",
+    "verdict_tax": "Is mein {{amount}}/{{unit}} hukoomat ka tax hai ({{pct}}%)",
+    "verdict_over": "Bahar se mangwane ki laagat se {{amount}}/{{unit}} zyada",
+    "verdict_under": "Bahar se mangwane ki laagat se {{amount}}/{{unit}} kam",
+    "verdict_aligned": "Bahar se mangwane ki laagat ke barabar",
+    "updated": "Update: {{time}}",
+    "stale_warning": "Sarkari rate 48 ghante se purana hai",
+    "no_price": "{{product}} ka rate abhi nahi aaya",
+    "no_price_detail": "Hukoomat ne abhi is fuel ka rate jaari nahi kiya — upar se koi aur fuel chunein.",
+    "data_unavailable": "Rates abhi load nahi ho rahe",
+    "data_unavailable_detail": "Kuch minute baad dobara try karein"
+  },
+  "breakdown": {
+    "crude_cost": "Crude oil ki qeemat",
+    "refining_margin": "Refinery margin",
+    "import_shipping": "Import aur shipping",
+    "port_storage": "Port aur storage",
+    "distribution": "Distribution",
+    "petroleum_levy": "Petroleum levy",
+    "gst": "GST / sales tax",
+    "ifem": "Andaroon-e-mulk kiraya (IFEM)",
+    "customs_duty": "Customs duty",
+    "climate_support_levy": "Climate support levy",
+    "omc_margin": "Oil company margin",
+    "dealer_margin": "Petrol pump (dealer) margin",
+    "total": "Total"
+  },
+  "tax": {
+    "where_money_goes": "Aap ka paisa kahan jata hai",
+    "government_take": "Hukoomat ka hissa",
+    "of_pump_price": "pump rate ka",
+    "cost": "Asal kharcha",
+    "taxes": "Tax",
+    "margins": "Margin",
+    "other": "Baqi",
+    "scenario_current": "Aaj aap de rahe hain",
+    "scenario_half": "Agar tax aadha ho",
+    "scenario_none": "Agar tax na ho",
+    "full_breakdown": "Poori tafseel dekhein",
+    "hide_breakdown": "Tafseel band karein",
+    "source_note": "Sarkari idaare ke apne rozana hisaab se",
+    "estimate_note": "Maujooda sarkari rate se andaza"
+  },
+  "market": {
+    "title": "Aalmi market",
+    "wti": "Crude oil (WTI)",
+    "brent": "Crude oil (Brent)",
+    "fx": "USD/{{currency}}",
+    "as_of": "Crude aur dollar rate: {{date}}"
+  },
+  "notify": {
+    "turn_on": "Rate badalne par notification on karein",
+    "turn_off": "Notification band karein",
+    "on": "Sarkari rate badalte hi aap ko notification aa jayega",
+    "off": "Notification band kar diye gaye",
+    "unavailable": "Is phone par notification nahi chal sakte",
+    "denied": "Notification block hain — phone ki settings mein ja kar BarrelWatch ko ijazat dein",
+    "error": "Notification set nahi ho sake — dobara try karein"
+  },
+  "settings": {
+    "language": "Zubaan",
+    "dark_mode": "Dark mode",
+    "select_country": "Mulk chunein"
+  },
+  "footer": {
+    "how_calculated": "Yeh hisaab kaise lagta hai?",
+    "methodology": "Jahan hukoomat khud rozana qeemat ka poora hisaab jaari karti hai (Pakistan mein OGRA), wahan BarrelWatch wohi figures dikhata hai. Baqi mulkon mein hum andaza lagate hain ke tel bahar se mangwane par kitna parta hai — crude oil ka rate, dollar rate, aur us par lagne wale tax, levy aur margin mila kar — aur usay sarkari pump rate se milate hain. Yeh sab figures samjhane ke liye andaze hain, sarkari rate nahi.",
+    "source": "Sarkari rate: {{authority}}",
+    "view_source": "Source dekhein",
+    "privacy": "Privacy",
+    "terms": "Terms"
+  },
+  "share": {
+    "you_pay": "Aap de rahe hain",
+    "should_cost": "Qeemat honi chahiye",
+    "world_market": "Aalmi market",
+    "as_of": "Bataareekh",
+    "tagline": "Petrol, diesel ke rate ka khula hisaab",
+    "share_title": "Mera BarrelWatch price card",
+    "breakdown_title": "Qeemat ki poori tafseel",
+    "total": "Total"
+  }
+}

@@ -1,14 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import {
-  apiService,
-  Country,
-  DashboardResponse,
-  BreakdownResponse,
-  SimulatorResponse,
-  SimulatorCalculateResponse,
-  HistoryPoint,
-  CompareCountry,
-} from '../services/apiService'
+import { apiService, Country, DashboardResponse, BreakdownResponse } from '../services/apiService'
 import { Product } from '../types'
 
 export const useCountries = () =>
@@ -35,51 +26,13 @@ export const useDashboard = (countryCode: string | null) =>
     refetchInterval: 15 * 60 * 1000,
   })
 
-export const useBreakdown = (countryCode: string | null, product: Product) =>
+export const useBreakdown = (countryCode: string | null, product: Product, enabled = true) =>
   useQuery<BreakdownResponse, Error>({
     queryKey: ['breakdown', countryCode, product],
     queryFn: () => apiService.getBreakdown(countryCode!, product),
-    enabled: !!countryCode,
+    // `enabled` guards the window after a country switch where the selected
+    // product isn't sold there yet — that request would 422.
+    enabled: !!countryCode && enabled,
     staleTime: 15 * 60 * 1000,
     refetchInterval: 15 * 60 * 1000,
-  })
-
-export const useSimulator = (countryCode: string | null) =>
-  useQuery<SimulatorResponse, Error>({
-    queryKey: ['simulator', countryCode],
-    queryFn: () => apiService.getSimulator(countryCode!),
-    enabled: !!countryCode,
-    staleTime: 15 * 60 * 1000,
-    refetchInterval: 15 * 60 * 1000,
-  })
-
-export const useHistory = (countryCode: string | null, product: Product, range: string) =>
-  useQuery<{ data: HistoryPoint[]; currency_symbol: string }, Error>({
-    queryKey: ['history', countryCode, product, range],
-    queryFn: () => apiService.getHistory(countryCode!, product, range),
-    enabled: !!countryCode,
-    staleTime: 60 * 60 * 1000,
-  })
-
-export const useCompare = (countries: string[], product: string) =>
-  useQuery<{ countries: CompareCountry[]; wti_price: number }, Error>({
-    queryKey: ['compare', countries.join(','), product],
-    queryFn: () => apiService.getCompare(countries, product),
-    enabled: countries.length > 0,
-    staleTime: 15 * 60 * 1000,
-    refetchInterval: 15 * 60 * 1000,
-  })
-
-export const useSimulatorCalculate = (
-  countryCode: string | null,
-  barrelPrice: number,
-  exchangeRate: number,
-  enabled: boolean
-) =>
-  useQuery<SimulatorCalculateResponse, Error>({
-    queryKey: ['simulatorCalculate', countryCode, barrelPrice, exchangeRate],
-    queryFn: () => apiService.calculateSimulator(countryCode!, barrelPrice, exchangeRate),
-    enabled: enabled && !!countryCode && barrelPrice > 0 && exchangeRate > 0,
-    staleTime: 5 * 60 * 1000,
-    placeholderData: (prev) => prev,
   })

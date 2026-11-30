@@ -19,3 +19,6 @@ export const PRODUCT_ICONS: Record<Product, LucideIcon> = {
 
 export const productLabel = (p: Product): string => PRODUCT_LABELS[p] ?? p
 export const productIcon = (p: Product): LucideIcon => PRODUCT_ICONS[p] ?? Fuel
+
+/** LPG is priced per kilogram in Pakistan; every other product is per litre. */
+export const productUnit = (p: Product): 'L' | 'kg' => (p === 'lpg' ? 'kg' : 'L')

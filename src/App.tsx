@@ -1,127 +1,84 @@
 import { useEffect, useState } from 'react'
-import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom'
-import { QueryClientProvider, QueryClient } from '@tanstack/react-query'
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
+import { QueryClientProvider, QueryClient, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from './hooks/useAppStore'
 import { useCountries } from './hooks/useQueries'
 import { HomeScreen } from './pages/HomeScreen'
-import { BreakdownScreen } from './pages/BreakdownScreen'
-import { SimulatorScreen } from './pages/SimulatorScreen'
-import { HistoryScreen } from './pages/HistoryScreen'
-import { CompareScreen } from './pages/CompareScreen'
-import { AlertsScreen } from './pages/AlertsScreen'
-import { SettingsScreen } from './pages/SettingsScreen'
-import { AboutScreen } from './pages/AboutScreen'
-import { MoreSheet } from './components/ui/MoreSheet'
-import { Home, Zap, TrendingUp, BarChart3, Bell, MoreHorizontal } from 'lucide-react'
+import { PrivacyScreen } from './pages/PrivacyScreen'
+import { TermsScreen } from './pages/TermsScreen'
+import { htmlLangFor, isRtlLanguage } from './i18n/languages'
+import { ALERT_CHANGED_EVENT, initPush, syncAlertLocale, type PushMessage } from './services/push'
 
 const queryClient = new QueryClient()
-
-interface NavItem {
-  id: string
-  icon: React.ComponentType<{ className?: string }>
-  path: string
-}
-
-const NAV_ITEMS: NavItem[] = [
-  { id: 'home', icon: Home, path: '/' },
-  { id: 'breakdown', icon: BarChart3, path: '/breakdown' },
-  { id: 'history', icon: TrendingUp, path: '/history' },
-  { id: 'compare', icon: Zap, path: '/compare' },
-  { id: 'alerts', icon: Bell, path: '/alerts' },
-]
-
-function Navigation() {
-  const location = useLocation()
-  const { t } = useTranslation()
-  const { language } = useAppStore()
-  const [moreOpen, setMoreOpen] = useState(false)
-  const isRTL = language === 'ur'
-  const isMoreActive = ['/simulator', '/settings', '/about'].includes(location.pathname)
-
-  return (
-    <>
-      <nav
-        className="fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-slate-800/95 backdrop-blur border-t border-slate-100 dark:border-slate-700 z-40"
-        dir={isRTL ? 'rtl' : 'ltr'}
-      >
-        <div className="grid grid-cols-6 gap-1 max-w-md mx-auto">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon
-            const isActive = location.pathname === item.path
-            return (
-              <Link
-                key={item.id}
-                to={item.path}
-                className={`flex flex-col items-center justify-center gap-0.5 py-2 px-1 transition-all min-h-[52px] ${
-                  isActive
-                    ? 'text-red-600 dark:text-red-500'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <Icon className="w-5 h-5 flex-shrink-0" />
-                <span className="text-[10px] leading-tight font-medium">{t(`common.${item.id}`)}</span>
-              </Link>
-            )
-          })}
-          <button
-            onClick={() => setMoreOpen(true)}
-            className={`flex flex-col items-center justify-center gap-0.5 py-2 px-1 transition-all min-h-[52px] ${
-              isMoreActive ? 'text-red-600 dark:text-red-500' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            <MoreHorizontal className="w-5 h-5 flex-shrink-0" />
-            <span className="text-[10px] leading-tight font-medium">{t('common.more')}</span>
-          </button>
-        </div>
-      </nav>
-      <MoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} />
-    </>
-  )
-}
 
 function AppContent() {
   const { i18n } = useTranslation()
   const { currentCountry, setCurrentCountry, language, darkMode } = useAppStore()
   const { data: countries } = useCountries()
+  const queryClient = useQueryClient()
+  const [banner, setBanner] = useState<PushMessage | null>(null)
+
+  // Push: a price-change notification (received in foreground, or tapped)
+  // refetches everything so the screen shows the price the push announced,
+  // instead of waiting for the next 15-minute poll. Re-runs when the user
+  // first subscribes, since initPush stays dormant for non-subscribers.
+  useEffect(() => {
+    const start = () =>
+      void initPush(
+        () => void queryClient.invalidateQueries(),
+        (message) => message.title && setBanner(message),
+      )
+    start()
+    window.addEventListener(ALERT_CHANGED_EVENT, start)
+    return () => window.removeEventListener(ALERT_CHANGED_EVENT, start)
+  }, [queryClient])
+
+  useEffect(() => {
+    if (!banner) return
+    const timer = setTimeout(() => setBanner(null), 6000)
+    return () => clearTimeout(timer)
+  }, [banner])
 
   useEffect(() => {
     i18n.changeLanguage(language)
+    document.documentElement.lang = htmlLangFor(language)
+    document.documentElement.dir = isRtlLanguage(language) ? 'rtl' : 'ltr'
+    void syncAlertLocale(language)
   }, [language, i18n])
 
   useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add('dark')
-    } else {
-      document.documentElement.classList.remove('dark')
-    }
+    document.documentElement.classList.toggle('dark', darkMode)
   }, [darkMode])
 
   // Set default country to Pakistan on first load
   useEffect(() => {
     if (!currentCountry && countries && countries.length > 0) {
       const pakistan = countries.find((c) => c.code === 'PK')
-      if (pakistan) {
-        setCurrentCountry(pakistan)
-      } else {
-        setCurrentCountry(countries[0])
-      }
+      setCurrentCountry(pakistan ?? countries[0])
     }
   }, [countries, currentCountry, setCurrentCountry])
 
+  // BarrelWatch is a single screen: the price page. The only other routes are
+  // the legal pages an app-store listing has to link to.
   return (
     <>
       <Routes>
         <Route path="/" element={<HomeScreen />} />
-        <Route path="/breakdown" element={<BreakdownScreen />} />
-        <Route path="/simulator" element={<SimulatorScreen />} />
-        <Route path="/history" element={<HistoryScreen />} />
-        <Route path="/compare" element={<CompareScreen />} />
-        <Route path="/alerts" element={<AlertsScreen />} />
-        <Route path="/settings" element={<SettingsScreen />} />
-        <Route path="/about" element={<AboutScreen />} />
+        <Route path="/privacy" element={<PrivacyScreen />} />
+        <Route path="/terms" element={<TermsScreen />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-      <Navigation />
+
+      {banner && (
+        <button
+          onClick={() => setBanner(null)}
+          className="fixed inset-x-4 top-[max(1rem,env(safe-area-inset-top))] z-50 mx-auto max-w-sm text-start bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-2xl shadow-soft-lg px-4 py-3"
+        >
+          <p className="text-sm font-semibold">{banner.title}</p>
+          {banner.body && <p className="text-xs opacity-80 mt-0.5">{banner.body}</p>}
+        </button>
+      )}
     </>
   )
 }
