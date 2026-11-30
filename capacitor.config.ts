@@ -9,6 +9,12 @@ const config: CapacitorConfig = {
     androidScheme: 'https',
   },
   plugins: {
+    // The header behind the status bar is always dark (bg-slate-950), so the
+    // status bar text/icons must always be light — 'DARK' means "for a dark
+    // background". DEFAULT would follow the phone theme and go invisible.
+    SystemBars: {
+      style: 'DARK',
+    },
     // iOS foreground presentation. No 'alert': while the app is open, push.ts
     // shows an in-app banner instead (Android/web don't show one at all), so
     // a banner here would duplicate it.

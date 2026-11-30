@@ -12,7 +12,7 @@ interface ScreenHeaderProps {
 }
 
 export const ScreenHeader = ({ title, subtitle, right, backTo, backLabel }: ScreenHeaderProps) => (
-  <div className="relative bg-slate-950 text-white px-5 pt-6 pb-7 rounded-b-3xl overflow-hidden">
+  <div className="relative bg-slate-950 text-white px-5 pt-safe-6 pb-7 rounded-b-3xl overflow-hidden">
     <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-red-600 via-red-500 to-red-600" />
     {backTo && (
       <Link

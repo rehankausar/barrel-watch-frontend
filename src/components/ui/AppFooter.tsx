@@ -24,7 +24,7 @@ export const AppFooter = ({ authorityName, sourceUrl, sourceDate }: AppFooterPro
   }
 
   return (
-    <footer className="px-4 pb-10 pt-1 space-y-3">
+    <footer className="px-4 pb-safe-10 pt-1 space-y-3">
       <details className="bg-white dark:bg-slate-800 rounded-2xl shadow-soft overflow-hidden">
         <summary className="px-4 py-3 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer select-none min-h-[44px] flex items-center">
           {t('footer.how_calculated')}

@@ -28,3 +28,27 @@ body {
 }
 
 
+
+/*
+ * Safe areas: Android 15+ draws apps edge to edge, so the status bar sits on
+ * top of the page and swallows taps there (the header's bell/share buttons
+ * were untappable on a Motorola edge 2025). Capacitor injects the real insets
+ * as --safe-area-inset-* (WebView < 140 reports env() wrong); env() covers
+ * iOS and browsers; 0px everywhere else.
+ */
+:root {
+  --sat: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --sab: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+}
+
+@layer utilities {
+  .pt-safe-6 {
+    padding-top: calc(1.5rem + var(--sat));
+  }
+  .pb-safe-10 {
+    padding-bottom: calc(2.5rem + var(--sab));
+  }
+  .top-safe-4 {
+    top: calc(1rem + var(--sat));
+  }
+}

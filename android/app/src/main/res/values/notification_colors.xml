@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Accent for the notification icon/header (the app's red, Tailwind red-600). -->
+    <color name="notification_accent">#DC2626</color>
+</resources>

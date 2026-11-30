@@ -73,7 +73,7 @@ function AppContent() {
       {banner && (
         <button
           onClick={() => setBanner(null)}
-          className="fixed inset-x-4 top-[max(1rem,env(safe-area-inset-top))] z-50 mx-auto max-w-sm text-start bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-2xl shadow-soft-lg px-4 py-3"
+          className="fixed inset-x-4 top-safe-4 z-50 mx-auto max-w-sm text-start bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-2xl shadow-soft-lg px-4 py-3"
         >
           <p className="text-sm font-semibold">{banner.title}</p>
           {banner.body && <p className="text-xs opacity-80 mt-0.5">{banner.body}</p>}

@@ -20,6 +20,13 @@ export const ALERT_CHANGED_EVENT = 'barrelwatch:alert-changed'
 
 const isNative = Capacitor.isNativePlatform()
 
+const ANDROID_CHANNEL_ID = 'price_updates'
+const CHANNEL_NAMES: Record<Language, string> = {
+  en: 'Price updates',
+  roman: 'Rate updates',
+  ur: 'ریٹ اپڈیٹس',
+}
+
 export interface StoredAlert {
   id: number
   delete_token: string
@@ -73,9 +80,23 @@ const loadMessaging = (): Promise<{ plugin: FirebaseMessagingPlugin } | null> =>
       if (getApps().length === 0) initializeApp(config)
     }
 
-    const { FirebaseMessaging } = await import('@capacitor-firebase/messaging')
+    const { FirebaseMessaging, Importance } = await import('@capacitor-firebase/messaging')
     const { isSupported } = await FirebaseMessaging.isSupported()
-    return isSupported ? { plugin: FirebaseMessaging } : null
+    if (!isSupported) return null
+
+    if (Capacitor.getPlatform() === 'android') {
+      // Own channel instead of FCM's "Miscellaneous" fallback, so a price
+      // change pops up (High importance) and users can manage it by name.
+      // Must match AndroidManifest's default_notification_channel_id and
+      // the backend's channel_id. Re-creating with the same id only renames.
+      await FirebaseMessaging.createChannel({
+        id: ANDROID_CHANNEL_ID,
+        name: CHANNEL_NAMES[storedLanguage()],
+        importance: Importance.High,
+      }).catch(() => undefined)
+    }
+
+    return { plugin: FirebaseMessaging }
   })().catch(() => null)
 
   return messagingPromise

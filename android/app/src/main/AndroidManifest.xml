@@ -24,6 +24,19 @@
 
         </activity>
 
+        <!-- Price-change pushes: own high-importance channel (created at runtime
+             by src/services/push.ts; backend sends channel_id price_updates),
+             a flat white status-bar icon, and the brand red accent. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="price_updates" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_notify" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/notification_accent" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
