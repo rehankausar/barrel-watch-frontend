@@ -23,6 +23,7 @@
     "verdict_under": "باہر سے منگوانے کی لاگت سے {{amount}}/{{unit}} کم",
     "verdict_aligned": "باہر سے منگوانے کی لاگت کے برابر",
     "updated": "اپڈیٹ: {{time}}",
+    "effective_since": "{{date}} سے لاگو",
     "stale_warning": "سرکاری ریٹ کافی پرانا ہے",
     "awaiting_new_rate": "اس مہینے کا سرکاری ریٹ ابھی اعلان نہیں ہوا — پچھلے مہینے کا ریٹ دکھا رہے ہیں",
     "no_price": "{{product}} کا ریٹ ابھی نہیں آیا",

@@ -23,6 +23,7 @@
     "verdict_under": "{{amount}}/{{unit}} below import parity",
     "verdict_aligned": "In line with import parity",
     "updated": "Updated {{time}}",
+    "effective_since": "In effect since {{date}}",
     "stale_warning": "Official price may be out of date",
     "awaiting_new_rate": "This month's official rate isn't announced yet — showing last month's",
     "no_price": "No {{product}} price published",

@@ -69,6 +69,9 @@ export interface DashboardResponse {
       // here is OGRA's own pre-tax figure, not an independent estimate.
       gap_type: 'overcharge' | 'undercharge' | 'aligned' | 'tax_burden'
       consumer_impact: string
+      // YYYY-MM-DD the shown price took effect — what users mean by "updated".
+      effective_date?: string | null
+      // When the backend last fetched it (pipeline freshness, not a price date).
       official_updated: string | null
       is_stale: boolean
       // Monthly product (LPG) still on last month's rate because this

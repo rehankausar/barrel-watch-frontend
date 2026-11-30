@@ -147,7 +147,13 @@ export const HomeScreen = () => {
         unit={unit}
         verdict={verdict}
         compareLabel={compareLabel}
-        updatedLabel={t('home.updated', { time: formatUpdated(price?.official_updated ?? live.updated_at, language) })}
+        updatedLabel={
+          // "In effect since 28 Nov" — a scrape timestamp ("16 minutes ago")
+          // read as if a month-old LPG rate had just changed.
+          price?.effective_date
+            ? t('home.effective_since', { date: formatDate(`${price.effective_date}T00:00:00`, language) })
+            : t('home.updated', { time: formatUpdated(price?.official_updated ?? live.updated_at, language) })
+        }
         onRefresh={() => void refetch()}
         isRefreshing={isFetching}
         staleLabel={
